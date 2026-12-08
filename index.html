@@ -813,11 +813,11 @@ route();
      Xeshdan kodni qayta tiklab boʻlmaydi. Yangi kod qoʻshish uchun kod-yasash.html ni oching. */
   const SALT = "kichikpdf::v1::";
   const CODE_HASHES = [
-    "431157f50636c8d676a31671ac923585799be34aa5bf16a8ba089e2eabf72d69",
-    "58c00f895de7028fa5f3b1c4463d48007c90bff5dfdda98790e831fac65642d0",
-    "6338f01cd6b7b8d1a24e47f3ceeb9f5afd1d5efc8fabe7a48f8253657aee0475",
-    "82a648fafa34f4598241043a43bce6085a661f0911764b4237454163e16be04c",
-    "7597f836b892e0ab590d84422aa48e7f6acf8da945cfe190e0930e162de3800d"
+    "eee073115d3a7d023cebf1594531f9b4af35cdf3969b6bf7a9117dbe67ce5f86",
+    "22b91fcb747b8b57c6f54d55773b749c0eee1ab3f1930c4cd1e772498d2435fb",
+    "047b57317ad5cde5c6d91958df21de2b8d03be0d803acbad852c6f4e4294c0f8",
+    "0f1aefcf70fcfbf264a5ab8551892c97bb3cf2f26aa484fe153c0d4fad79b408",
+    "df8f030ab379b6bde0a79afd942c9f1f631d507b070e0767570fbeb1f6016d64"
   ];
   async function sha256Hex(text) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
