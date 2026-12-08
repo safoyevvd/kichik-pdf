@@ -85,11 +85,6 @@ a.card:hover .go{transform:translateX(4px)}
 .priv p{color:var(--mute);font-size:.92rem}
 footer{margin-top:40px;border-top:1px solid var(--line);padding-block:20px 28px;color:var(--mute);font-size:.85rem}
 
-/* suzuvchi telegram tugmasi */
-.tg-float{position:fixed;bottom:max(18px,env(safe-area-inset-bottom,18px));right:max(18px,env(safe-area-inset-right,18px));z-index:900;display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:99px;text-decoration:none;font:500 .85rem var(--f-body);box-shadow:0 8px 24px rgba(0,0,0,.14);transition:transform .15s,border-color .15s}
-.tg-float:hover{border-color:var(--red);transform:translateY(-2px)}
-.tg-dot{width:8px;height:8px;border-radius:50%;background:#24A1DE}
-
 /* vosita sahifasi */
 .tool{display:flex;flex-direction:column;gap:20px;padding-block:28px 12px}
 .back{align-self:flex-start;font:500 .85rem var(--f-mono);color:var(--red-text);text-decoration:none}
@@ -153,7 +148,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-block:20px 28px;
         <span id="auth-user-name" class="auth-user-name"></span>
         <button id="auth-logout-btn" class="auth-out-btn" type="button">Chiqish</button>
       </div>
-      <span class="tag">Tezkor PDF</span>
+      <span class="tag">100% Bepul</span>
     </div>
   </div>
 </header>
@@ -165,7 +160,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-block:20px 28px;
       <p>Rasmlarni PDF qiling, hajmini kichraytiring, fayllarni birlashtiring, PDF ni rasmga yoki Word, Excel, PowerPoint hujjatlariga aylantiring.</p>
       <ul class="facts">
         <li>Tezkor va sifatli natija</li>
-        <li>Kuniga 1 ta bepul · Premium 1 oylik cheksiz</li>
+        <li>Toʻliq bepul va cheklovsiz</li>
         <li>Telefonda ham ishlaydi</li>
       </ul>
     </div>
@@ -189,11 +184,6 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-block:20px 28px;
     <div class="wrap tool" id="tool-root"></div>
   </section>
 </main>
-
-<a class="tg-float" href="https://t.me/kichikpdf_pro_bot" target="_blank" rel="noopener">
-  <span class="tg-dot"></span>
-  <span>Yordam / Bot</span>
-</a>
 
 <footer><div class="wrap">KichikPDF — Bepul va tezkor onlayn PDF vositalari.</div></footer>
 
@@ -805,149 +795,6 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 route();
-
-/* ---------- KichikPDF Premium (30 kunlik) va kunlik limit tizimi ---------- */
-(function () {
-  const TELEGRAM_LINK = "https://t.me/kichikpdf_pro_bot"; 
-  /* Kodlar sahifada ochiq yozilmaydi: faqat ularning SHA-256 "izi" (xesh) saqlanadi.
-     Xeshdan kodni qayta tiklab boʻlmaydi. Yangi kod qoʻshish uchun kod-yasash.html ni oching. */
-  const SALT = "kichikpdf::v1::";
-  const CODE_HASHES = [
-    "eee073115d3a7d023cebf1594531f9b4af35cdf3969b6bf7a9117dbe67ce5f86",
-    "22b91fcb747b8b57c6f54d55773b749c0eee1ab3f1930c4cd1e772498d2435fb",
-    "047b57317ad5cde5c6d91958df21de2b8d03be0d803acbad852c6f4e4294c0f8",
-    "0f1aefcf70fcfbf264a5ab8551892c97bb3cf2f26aa484fe153c0d4fad79b408",
-    "df8f030ab379b6bde0a79afd942c9f1f631d507b070e0767570fbeb1f6016d64"
-  ];
-  async function sha256Hex(text) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
-  }
-  const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
-
-  const TODAY = new Date().toISOString().slice(0, 10);
-
-  function getDaysLeft() {
-    const exp = Number(localStorage.getItem("kpdf_pro_until") || 0);
-    if (!exp) return 0;
-    const diff = exp - Date.now();
-    if (diff <= 0) {
-      localStorage.removeItem("kpdf_pro_until");
-      return 0;
-    }
-    return Math.ceil(diff / (24 * 60 * 60 * 1000));
-  }
-
-  const isPremium = () => getDaysLeft() > 0;
-  const usedToday = () => localStorage.getItem("kpdf_used_date") === TODAY;
-  const markUsed = () => localStorage.setItem("kpdf_used_date", TODAY);
-
-  const bar = document.querySelector(".top .bar");
-  const tag = document.querySelector(".top .tag");
-  if (bar && tag) {
-    const badge = document.createElement("button");
-    badge.type = "button";
-    badge.style.cssText = "padding:6px 12px;border-radius:99px;border:1px solid var(--red);background:var(--tint);color:var(--red-text);font:600 .78rem var(--f-mono);cursor:pointer;";
-    const updateBadge = () => {
-      const days = getDaysLeft();
-      badge.textContent = days > 0 ? `★ PREMIUM (${days} kun)` : (usedToday() ? "Limit: 0/1 · Premium" : "Limit: 1/1 · Premium");
-    };
-    updateBadge();
-    badge.onclick = () => openModal(false);
-    tag.replaceWith(badge);
-    window._updateKpdfBadge = updateBadge;
-  }
-
-  const modal = document.createElement("div");
-  modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:16px;z-index:9999;";
-  modal.innerHTML = `
-    <div style="width:100%;max-width:420px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 40px rgba(0,0,0,.25);">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="font-size:1.15rem;color:var(--red);">★ KichikPDF Premium</h3>
-        <button id="kpdf-close" type="button" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--mute);">✕</button>
-      </div>
-      <p id="kpdf-desc" style="font-size:.94rem;color:var(--mute);line-height:1.5;"></p>
-      <div style="background:var(--tint);padding:12px;border-radius:8px;font-size:.88rem;line-height:1.5;">
-        <b>Premium imkoniyatlari (30 kun):</b><br>
-        ✓ 1 oy davomida cheksiz PDF qayta ishlash<br>
-        ✓ Barcha vositalardan cheklovsiz foydalanish
-      </div>
-      <a href="${TELEGRAM_LINK}" target="_blank" style="text-align:center;padding:12px;border-radius:8px;background:var(--red);color:var(--red-ink);font-weight:600;text-decoration:none;">
-        Telegram orqali Premium olish →
-      </a>
-      <div style="border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
-        <label style="font:500 .75rem var(--f-mono);color:var(--mute);text-transform:uppercase;">Kodingiz bormi? Shu yerga kiriting:</label>
-        <div style="display:flex;gap:8px;">
-          <input id="kpdf-code" type="text" placeholder="Masalan: KP-XXXX-XXXX-XXXX" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);">
-          <button id="kpdf-activate" type="button" style="padding:10px 14px;border-radius:6px;border:none;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;">Faollashtirish</button>
-        </div>
-        <small id="kpdf-msg" style="font-size:.82rem;"></small>
-      </div>
-    </div>
-  `;
-  document.body.appendChild(modal);
-
-  function openModal(limitReached) {
-    const desc = document.getElementById("kpdf-desc");
-    const msg = document.getElementById("kpdf-msg");
-    msg.textContent = "";
-    const days = getDaysLeft();
-    if (days > 0) {
-      desc.textContent = `Sizda Premium faollashtirilgan! Tugashiga yana ${days} kun bor.`;
-    } else if (limitReached) {
-      desc.innerHTML = "<b style='color:var(--bad);'>Bugungi 1 ta bepul limitingiz tugadi!</b> Ertagacha kuting yoki hoziroq 1 oylik Premium olib cheksiz ishlang.";
-    } else {
-      desc.textContent = "Bepul tarifda kuniga 1 ta amal bajarish mumkin. 30 kun cheksiz foydalanish uchun Premium faollashtiring.";
-    }
-    modal.style.display = "grid";
-  }
-
-  document.getElementById("kpdf-close").onclick = () => (modal.style.display = "none");
-  modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
-
-  document.getElementById("kpdf-activate").onclick = async () => {
-    const val = document.getElementById("kpdf-code").value.trim().toUpperCase().replace(/\s+/g, "");
-    const msg = document.getElementById("kpdf-msg");
-    if (!val) {
-      msg.style.color = "var(--bad)";
-      msg.textContent = "Kodni kiriting.";
-      return;
-    }
-    if (!(window.crypto && crypto.subtle)) {
-      msg.style.color = "var(--bad)";
-      msg.textContent = "Brauzeringiz kodni tekshira olmadi. Saytni https orqali oching yoki boshqa brauzerdan foydalaning.";
-      return;
-    }
-    let ok = false;
-    try { ok = CODE_HASHES.includes(await sha256Hex(SALT + val)); } catch (_) {}
-    if (ok) {
-      localStorage.setItem("kpdf_pro_until", String(Date.now() + MONTH_MS));
-      msg.style.color = "var(--ok)";
-      msg.textContent = "Tabriklaymiz! 30 kunlik Premium muvaffaqiyatli faollashtirildi.";
-      if (window._updateKpdfBadge) window._updateKpdfBadge();
-      setTimeout(() => (modal.style.display = "none"), 1200);
-    } else {
-      msg.style.color = "var(--bad)";
-      msg.textContent = "Notoʻgʻri kod! Telegram orqali yangi kod oling.";
-    }
-  };
-
-  document.addEventListener("click", function (e) {
-    const btn = e.target.closest("#go");
-    if (!btn || btn.disabled) return;
-
-    if (!isPremium()) {
-      if (usedToday()) {
-        e.stopImmediatePropagation();
-        e.preventDefault();
-        openModal(true);
-      } else {
-        markUsed();
-        if (window._updateKpdfBadge) window._updateKpdfBadge();
-      }
-    }
-  }, true);
-})();
 </script>
 
 <!-- Firebase Autentifikatsiya (Google & Email/Parol) -->
