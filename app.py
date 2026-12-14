@@ -8,6 +8,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pdf2docx import Converter
 from openai import Openai
 
+import uvicorn
+
 app = FastAPI()
 
 client = Openai()
@@ -66,6 +68,7 @@ async def convert_file(file: UploadFile = File(...), target: str = Form(...)):
         else:
             raise HTTPException(status_code=400, detail="Noto'g'ri format tanlandi")
 
+   if**
     except subprocess.TimeoutExpired:
         raise HTTPException(status_code=504, detail="Fayl juda katta, vaqt tugadi")
     except Exception as e:
@@ -73,4 +76,5 @@ async def convert_file(file: UploadFile = File(...), target: str = Form(...)):
 @app.post('/chat')
 \'async def chat(requist:dict):\'
 
-
+if **name** == "**main**"
+uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8000\)))
