@@ -10,7 +10,7 @@ from openai import Openai
 
 app = FastAPI()
 
-client = Openai()
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -71,3 +71,7 @@ async def convert_file(file: UploadFile = File(...), target: str = Form(...)):
         raise HTTPException(status_code=504, detail="Fayl juda katta, vaqt tugadi")
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+@app.post('/chat')
+\'async def chat(requist:dict):\'
+
+
