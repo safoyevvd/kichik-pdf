@@ -10,9 +10,8 @@ from openai import Openai
 
 app = FastAPI()
 
-
-
-app.add_middleware(
+client = Openai()
+   pp.add_middlewar
     CORSMiddleware,
     allow_origins=["*"],
     allow_methods=["*"],
