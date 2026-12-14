@@ -8,11 +8,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from pdf2docx import Converter
 from openai import Openai
 
-import uvicorn
-
 app = FastAPI()
 
-client = Openai()
+client = OpenAI()
 app.add_middleware
     CORSMiddleware,
     allow_origins=["*"],
@@ -76,5 +74,5 @@ async def convert_file(file: UploadFile = File(...), target: str = Form(...)):
 @app.post('/chat')
 \'async def chat(requist:dict):\'
 
-if **name** == "**main**"
-uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8000\)))
+
+
